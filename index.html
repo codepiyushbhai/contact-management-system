@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins;}
+
+body{
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:white;
+  padding:20px;
+}
+
+/* Container */
+.container{
+  max-width:900px;
+  margin:auto;
+}
+
+/* Header */
+h2{
+  text-align:center;
+  margin-bottom:20px;
+  color:#38bdf8;
+}
+
+/* Form */
+.form{
+  background:rgba(255,255,255,0.05);
+  padding:20px;
+  border-radius:12px;
+  backdrop-filter:blur(10px);
+}
+
+input{
+  width:100%;
+  margin:8px 0;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  background:#38bdf8;
+  cursor:pointer;
+}
+
+/* Search */
+.search{
+  margin:15px 0;
+}
+
+/* Contact Card */
+.contact{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,0.08);
+  padding:15px;
+  margin-top:10px;
+  border-radius:12px;
+  transition:0.3s;
+}
+
+.contact:hover{
+  transform:translateY(-5px);
+}
+
+/* Avatar */
+.avatar{
+  width:40px;
+  height:40px;
+  background:#38bdf8;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-weight:bold;
+  margin-right:10px;
+}
+
+/* Left */
+.left{
+  display:flex;
+  align-items:center;
+}
+
+/* Actions */
+.actions button{
+  margin-left:5px;
+}
+
+/* Modal */
+.modal{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.7);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-box{
+  background:#1e293b;
+  padding:20px;
+  border-radius:10px;
+  width:300px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📱 Contact Pro</h2>
+
+<!-- Form -->
+<div class="form">
+  <input id="name" placeholder="Name">
+  <input id="phone" placeholder="Phone">
+  <input id="email" placeholder="Email">
+  <button onclick="saveContact()">Save Contact</button>
+</div>
+
+<!-- Search -->
+<input class="search" id="search" placeholder="Search..." onkeyup="renderContacts()">
+
+<!-- List -->
+<div id="contactList"></div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>Edit Contact</h3>
+    <input id="editName">
+    <input id="editPhone">
+    <input id="editEmail">
+    <button onclick="updateContact()">Update</button>
+    <button onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+let editIndex = null;
+
+/* Save */
+function saveContact(){
+  if(!name.value || !phone.value) return;
+
+  contacts.push({
+    name:name.value,
+    phone:phone.value,
+    email:email.value,
+    fav:false
+  });
+
+  name.value="";
+  phone.value="";
+  email.value="";
+
+  renderContacts();
+}
+
+/* Render */
+function renderContacts(){
+  const list = document.getElementById("contactList");
+  const searchVal = search.value.toLowerCase();
+
+  list.innerHTML="";
+
+  contacts
+  .filter(c=>c.name.toLowerCase().includes(searchVal))
+  .sort((a,b)=>b.fav-a.fav)
+  .forEach((c,i)=>{
+
+    const initials = c.name.split(" ").map(n=>n[0]).join("").toUpperCase();
+
+    list.innerHTML+=`
+      <div class="contact">
+        <div class="left">
+          <div class="avatar">${initials}</div>
+          <div>
+            <h3>${c.name} ${c.fav ? "⭐" : ""}</h3>
+            <p>${c.phone}</p>
+            <p>${c.email}</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button onclick="toggleFav(${i})">⭐</button>
+          <button onclick="openEdit(${i})">✏️</button>
+          <button onclick="deleteContact(${i})">🗑️</button>
+        </div>
+      </div>
+    `;
+  });
+
+  localStorage.setItem("contacts",JSON.stringify(contacts));
+}
+
+/* Favorite */
+function toggleFav(i){
+  contacts[i].fav=!contacts[i].fav;
+  renderContacts();
+}
+
+/* Delete */
+function deleteContact(i){
+  if(confirm("Delete this contact?")){
+    contacts.splice(i,1);
+    renderContacts();
+  }
+}
+
+/* Edit */
+function openEdit(i){
+  editIndex=i;
+  editName.value=contacts[i].name;
+  editPhone.value=contacts[i].phone;
+  editEmail.value=contacts[i].email;
+  modal.style.display="flex";
+}
+
+function updateContact(){
+  contacts[editIndex]={
+    name:editName.value,
+    phone:editPhone.value,
+    email:editEmail.value,
+    fav:false
+  };
+  closeModal();
+  renderContacts();
+}
+
+function closeModal(){
+  modal.style.display="none";
+}
+
+renderContacts();
+</script>
+
+</body>
+</html>
